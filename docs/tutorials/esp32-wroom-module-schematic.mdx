@@ -1,0 +1,259 @@
+---
+title: 'ESP32-WROOM Module Schematic'
+description: 'Create a schematic-only ESP32-WROOM module circuit with power, reset, boot, and USB-UART support'
+icon: 'code'
+---
+
+## Overview
+
+This tutorial builds a schematic-only ESP32-WROOM-32 module circuit similar to the
+reference circuits used in ESP32 hardware design guides. It focuses on the parts
+most projects need before adding sensors or application-specific peripherals:
+
+- 3.3 V power input and bulk/decoupling capacitors
+- EN reset pull-up plus reset pushbutton
+- BOOT strap pull-up plus boot pushbutton
+- USB-UART programming header
+- UART, I2C, SPI, ADC, and GPIO breakout nets
+
+The example uses `routingDisabled` because this page is about capturing the
+schematic, not producing a PCB layout.
+
+## Suggested Parts
+
+The exact manufacturer part numbers can change based on availability, but these
+generic choices are widely available from JLCPCB/LCSC:
+
+| Reference | Value | Notes |
+| --- | --- | --- |
+| U1 | ESP32-WROOM-32E or ESP32-WROOM-32D | 3.3 V Wi-Fi/Bluetooth module |
+| C1, C2 | 10 uF | Bulk capacitance near 3.3 V input |
+| C3, C4 | 100 nF | Local decoupling near module power pins |
+| R1, R2 | 10 kOhm | EN and BOOT pull-ups |
+| SW1, SW2 | Momentary pushbutton | Reset and boot/program controls |
+| J1 | 1x6 2.54 mm header | USB-UART adapter connection |
+| J2, J3 | 1x8 2.54 mm headers | GPIO breakouts |
+
+## Circuit
+
+```tsx title="lib/ESP32WroomModuleSchematic.tsx"
+export const ESP32WroomModuleSchematic = () => (
+  <group subcircuit routingDisabled>
+    <chip
+      name="U1"
+      manufacturerPartNumber="ESP32-WROOM-32E"
+      schX={0}
+      schY={0}
+      schWidth={4}
+      schHeight={7}
+      schPinSpacing={0.35}
+      schPortArrangement={{
+        leftSide: {
+          pins: [
+            "GND1",
+            "3V3",
+            "EN",
+            "GPIO36",
+            "GPIO39",
+            "GPIO34",
+            "GPIO35",
+            "GPIO32",
+            "GPIO33",
+            "GPIO25",
+            "GPIO26",
+            "GPIO27",
+            "GPIO14",
+            "GPIO12",
+            "GND2",
+          ],
+          direction: "top-to-bottom",
+        },
+        rightSide: {
+          pins: [
+            "GPIO13",
+            "GPIO15",
+            "GPIO2",
+            "GPIO0",
+            "GPIO4",
+            "GPIO16",
+            "GPIO17",
+            "GPIO5",
+            "GPIO18",
+            "GPIO19",
+            "GPIO21",
+            "GPIO3",
+            "GPIO1",
+            "GPIO22",
+            "GPIO23",
+            "GND3",
+          ],
+          direction: "top-to-bottom",
+        },
+      }}
+      pinLabels={{
+        GND1: "GND",
+        GND2: "GND",
+        GND3: "GND",
+        "3V3": "3V3",
+        EN: "EN",
+        GPIO36: "VP / ADC",
+        GPIO39: "VN / ADC",
+        GPIO34: "ADC input",
+        GPIO35: "ADC input",
+        GPIO32: "GPIO32",
+        GPIO33: "GPIO33",
+        GPIO25: "GPIO25",
+        GPIO26: "GPIO26",
+        GPIO27: "GPIO27",
+        GPIO14: "SCK / GPIO14",
+        GPIO12: "MISO / GPIO12",
+        GPIO13: "MOSI / GPIO13",
+        GPIO15: "CS / GPIO15",
+        GPIO2: "GPIO2",
+        GPIO0: "BOOT / GPIO0",
+        GPIO4: "GPIO4",
+        GPIO16: "RX2 / GPIO16",
+        GPIO17: "TX2 / GPIO17",
+        GPIO5: "GPIO5",
+        GPIO18: "SCK / GPIO18",
+        GPIO19: "MISO / GPIO19",
+        GPIO21: "SDA / GPIO21",
+        GPIO3: "U0RXD",
+        GPIO1: "U0TXD",
+        GPIO22: "SCL / GPIO22",
+        GPIO23: "MOSI / GPIO23",
+      }}
+    />
+
+    {/* 3.3 V input and decoupling */}
+    <powerSource name="VREG" voltage="3.3V" schX={-7} schY={3.3} />
+    <capacitor name="C1" capacitance="10uF" footprint="0603" schX={-5.4} schY={2.4} schRotation="270deg" />
+    <capacitor name="C2" capacitance="10uF" footprint="0603" schX={-4.2} schY={2.4} schRotation="270deg" />
+    <capacitor name="C3" capacitance="100nF" footprint="0402" schX={-3} schY={2.4} schRotation="270deg" />
+    <capacitor name="C4" capacitance="100nF" footprint="0402" schX={-1.8} schY={2.4} schRotation="270deg" />
+
+    <trace from=".VREG > .pos" to="net.3V3" />
+    <trace from=".VREG > .neg" to="net.GND" />
+    <trace from=".U1 > .3V3" to="net.3V3" />
+    <trace from=".U1 > .GND1" to="net.GND" />
+    <trace from=".U1 > .GND2" to="net.GND" />
+    <trace from=".U1 > .GND3" to="net.GND" />
+    <trace from=".C1 > .pos" to="net.3V3" />
+    <trace from=".C2 > .pos" to="net.3V3" />
+    <trace from=".C3 > .pos" to="net.3V3" />
+    <trace from=".C4 > .pos" to="net.3V3" />
+    <trace from=".C1 > .neg" to="net.GND" />
+    <trace from=".C2 > .neg" to="net.GND" />
+    <trace from=".C3 > .neg" to="net.GND" />
+    <trace from=".C4 > .neg" to="net.GND" />
+
+    {/* Reset and boot straps */}
+    <resistor name="R1" resistance="10k" footprint="0402" schX={-5.3} schY={0.9} schRotation="90deg" />
+    <pushbutton name="SW1" schX={-5.2} schY={-0.4} />
+    <resistor name="R2" resistance="10k" footprint="0402" schX={5.2} schY={0.9} schRotation="90deg" />
+    <pushbutton name="SW2" schX={5.2} schY={-0.4} />
+
+    <trace from=".R1 > .pin1" to="net.3V3" />
+    <trace from=".R1 > .pin2" to=".U1 > .EN" />
+    <trace from=".SW1 > .pin1" to=".U1 > .EN" />
+    <trace from=".SW1 > .pin2" to="net.GND" />
+    <trace from=".R2 > .pin1" to="net.3V3" />
+    <trace from=".R2 > .pin2" to=".U1 > .GPIO0" />
+    <trace from=".SW2 > .pin1" to=".U1 > .GPIO0" />
+    <trace from=".SW2 > .pin2" to="net.GND" />
+
+    {/* USB-UART programming header */}
+    <chip
+      name="J1"
+      schX={7.8}
+      schY={3.2}
+      schWidth={1.2}
+      schHeight={2.6}
+      schPinSpacing={0.35}
+      schPortArrangement={{
+        leftSide: {
+          pins: ["GND", "3V3", "TXD", "RXD", "EN", "BOOT"],
+          direction: "top-to-bottom",
+        },
+      }}
+      pinLabels={{
+        GND: "GND",
+        "3V3": "3V3",
+        TXD: "USB TXD",
+        RXD: "USB RXD",
+        EN: "EN",
+        BOOT: "BOOT",
+      }}
+    />
+    <trace from=".J1 > .GND" to="net.GND" />
+    <trace from=".J1 > .3V3" to="net.3V3" />
+    <trace from=".J1 > .TXD" to=".U1 > .GPIO3" />
+    <trace from=".J1 > .RXD" to=".U1 > .GPIO1" />
+    <trace from=".J1 > .EN" to=".U1 > .EN" />
+    <trace from=".J1 > .BOOT" to=".U1 > .GPIO0" />
+
+    {/* Breakout headers */}
+    <chip
+      name="J2"
+      schX={-7.6}
+      schY={-3.2}
+      schWidth={1.2}
+      schHeight={3}
+      schPinSpacing={0.35}
+      schPortArrangement={{
+        rightSide: {
+          pins: ["GPIO36", "GPIO39", "GPIO34", "GPIO35", "GPIO32", "GPIO33", "GPIO25", "GPIO26"],
+          direction: "top-to-bottom",
+        },
+      }}
+    />
+    <chip
+      name="J3"
+      schX={7.6}
+      schY={-3.2}
+      schWidth={1.2}
+      schHeight={3}
+      schPinSpacing={0.35}
+      schPortArrangement={{
+        leftSide: {
+          pins: ["GPIO27", "GPIO14", "GPIO12", "GPIO13", "GPIO15", "GPIO21", "GPIO22", "GPIO23"],
+          direction: "top-to-bottom",
+        },
+      }}
+    />
+
+    <trace from=".J2 > .GPIO36" to=".U1 > .GPIO36" />
+    <trace from=".J2 > .GPIO39" to=".U1 > .GPIO39" />
+    <trace from=".J2 > .GPIO34" to=".U1 > .GPIO34" />
+    <trace from=".J2 > .GPIO35" to=".U1 > .GPIO35" />
+    <trace from=".J2 > .GPIO32" to=".U1 > .GPIO32" />
+    <trace from=".J2 > .GPIO33" to=".U1 > .GPIO33" />
+    <trace from=".J2 > .GPIO25" to=".U1 > .GPIO25" />
+    <trace from=".J2 > .GPIO26" to=".U1 > .GPIO26" />
+    <trace from=".J3 > .GPIO27" to=".U1 > .GPIO27" />
+    <trace from=".J3 > .GPIO14" to=".U1 > .GPIO14" />
+    <trace from=".J3 > .GPIO12" to=".U1 > .GPIO12" />
+    <trace from=".J3 > .GPIO13" to=".U1 > .GPIO13" />
+    <trace from=".J3 > .GPIO15" to=".U1 > .GPIO15" />
+    <trace from=".J3 > .GPIO21" to=".U1 > .GPIO21" />
+    <trace from=".J3 > .GPIO22" to=".U1 > .GPIO22" />
+    <trace from=".J3 > .GPIO23" to=".U1 > .GPIO23" />
+  </group>
+)
+```
+
+## Design Notes
+
+- Keep the ESP32-WROOM module on 3.3 V. Do not connect 5 V logic directly to
+  the module pins.
+- EN and GPIO0 both need 10 kOhm pull-ups so the module boots normally.
+- Hold BOOT while pulsing EN to enter the serial bootloader.
+- GPIO34 through GPIO39 are input-only pins, so they are useful for ADC inputs
+  but not LED or relay outputs.
+- GPIO21/GPIO22 are common I2C defaults, and GPIO18/GPIO19/GPIO23 are common
+  VSPI defaults.
+
+## Next Steps
+
+After the schematic is correct, add your application circuit and then remove
+`routingDisabled` when you are ready to create a PCB layout.
